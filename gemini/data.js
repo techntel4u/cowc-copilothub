@@ -10,6 +10,7 @@ window.HUB = {
   "heroLede": "Practical, ready-to-use Gemini help for staff at City of Wolverhampton College, on Google Workspace for Education Plus. Find your task, follow the steps, then copy a prompt that is ready to use.",
   "examples": [
    "eg. summarise a long email thread",
+   "eg. vibe code a revision quiz",
    "eg. draft a proposal in Docs",
    "eg. create a staff survey",
    "eg. automate a daily email summary",
@@ -20,6 +21,7 @@ window.HUB = {
    "write",
    "research",
    "automate",
+   "build",
    "teaching"
   ],
   "openApps": [
@@ -94,6 +96,11 @@ window.HUB = {
      "Gemini app (Gemini for Education)",
      "Yes",
      "Enterprise-grade data protection"
+    ],
+    [
+     "Canvas: documents, apps and vibe coding",
+     "Yes",
+     "App features for users aged 18 and over"
     ],
     [
      "Deep Research",
@@ -402,6 +409,27 @@ window.HUB = {
    "training": [
     "Learn about Gemini in Google Classroom (Google Help)",
     "https://support.google.com/edu/classroom/answer/15410566"
+   ]
+  },
+  {
+   "slug": "build",
+   "name": "Build With Gemini",
+   "icon": "code",
+   "short": "Vibe code apps, quizzes and simulations in Canvas",
+   "num": "12",
+   "intro": "**Vibe coding** means building a working app by describing it in plain English: you say what you want, Gemini writes the code, and you refine it by talking. In the Gemini app, this happens in **Canvas**, which can create documents, apps, web pages and code, with a live preview you can try straight away. You do not need to know how to code. Canvas app features are for users aged 18 and over.",
+   "cards": [
+    "12.1",
+    "12.2",
+    "12.3",
+    "12.4",
+    "12.5",
+    "12.6",
+    "12.7"
+   ],
+   "training": [
+    "Build interactive assessment tools (free Google for Education course)",
+    "https://edu.exceedlms.com/student/path/2019049-build-interactive-assessment-tools"
    ]
   }
  ],
@@ -1348,6 +1376,187 @@ window.HUB = {
     ]
    ],
    "app": "teachers"
+  },
+  {
+   "id": "12.1",
+   "title": "Vibe Code Your First App",
+   "tool": "Gemini app > Canvas",
+   "task": "Build a simple working tool by describing it, such as a countdown, checklist or decision helper.",
+   "purpose": "A working app in the Canvas preview that you can click, test and improve.",
+   "why": "You get a custom tool in minutes, with no coding and no extra software.",
+   "steps": [
+    "Go to [[gemini.google.com|https://gemini.google.com]] signed in with your college account.",
+    "Below the text box, select **Canvas** (it may sit under **Add files** or **Tools**).",
+    "Describe your app using the prompt on this page: who it is for, what it should do, and how it should look.",
+    "Try it in the preview. Then ask for changes one at a time, for example \"make the buttons bigger\" or \"add a reset button\"."
+   ],
+   "prompt": "Build a simple web app for [audience, eg. staff preparing for a learning walk]. It should [what it does, eg. show a checklist of 10 items under three headings, tick them off, and show a progress bar]. Use gold and deep purple, large readable text, and make it work well on a phone. Keep it to a single page.",
+   "tip": "Describe the app like you would to a colleague: who uses it, what they do, what they see. Then build it up with small changes rather than one huge request.",
+   "check": null,
+   "links": [
+    [
+     "Create docs, apps and more with Canvas (Gemini Help)",
+     "https://support.google.com/gemini/answer/16047321"
+    ],
+    [
+     "Canvas overview (Google Gemini)",
+     "https://gemini.google/gp/overview/canvas"
+    ]
+   ],
+   "app": "build"
+  },
+  {
+   "id": "12.2",
+   "title": "Build an Interactive Quiz with Feedback",
+   "tool": "Gemini app > Canvas",
+   "task": "Create an interactive quiz or exit ticket that gives students instant feedback.",
+   "purpose": "A playable quiz with hints for wrong answers and a score at the end.",
+   "why": "More engaging than a static worksheet, and students get feedback straight away.",
+   "steps": [
+    "Open Canvas in the Gemini app.",
+    "Upload your notes or a worksheet, or paste your own questions.",
+    "Use the prompt on this page, then play through the whole quiz yourself.",
+    "Check every question, answer and hint for accuracy before sharing."
+   ],
+   "prompt": "Using the questions in my notes, build an interactive quiz for [level] students on [topic]. Show one question at a time with four options, give instant feedback with a short explanation, offer a hint after a wrong answer, and show a score and a short exit-ticket question at the end. Use large, accessible text.",
+   "tip": "Google for Education has a free course on building interactive assessment tools with Canvas, linked below.",
+   "check": null,
+   "links": [
+    [
+     "Build interactive assessment tools (free Google for Education course)",
+     "https://edu.exceedlms.com/student/path/2019049-build-interactive-assessment-tools"
+    ],
+    [
+     "More ways to create with Canvas (Workspace Updates)",
+     "https://workspaceupdates.googleblog.com/2025/05/more-ways-to-create-with-canvas-gemini.html"
+    ]
+   ],
+   "app": "build"
+  },
+  {
+   "id": "12.3",
+   "title": "Build a Simulation or Visual Explainer",
+   "tool": "Gemini app > Canvas",
+   "task": "Turn a tricky concept into something students can explore, such as a process, a model or a cause-and-effect demonstration.",
+   "purpose": "An interactive visual where students change settings and see what happens.",
+   "why": "Makes abstract ideas concrete and gives students something to experiment with.",
+   "steps": [
+    "Open Canvas and describe the concept and what students should be able to change.",
+    "Use the prompt on this page.",
+    "Test it carefully against your subject knowledge, then refine labels and explanations."
+   ],
+   "prompt": "Build an interactive simulation for [level] [subject] students showing [concept, eg. how changing resistance affects current in a simple circuit]. Include sliders for [variables], a clear labelled diagram that updates live, and a short explanation that changes as the values change. Keep it simple and accurate.",
+   "tip": "Check the science, maths or technical detail yourself. A simulation can look convincing and still be wrong.",
+   "check": null,
+   "links": [
+    [
+     "Create docs, apps and more with Canvas (Gemini Help)",
+     "https://support.google.com/gemini/answer/16047321"
+    ]
+   ],
+   "app": "build"
+  },
+  {
+   "id": "12.4",
+   "title": "Turn a Sketch into an App",
+   "tool": "Gemini app > upload image > Canvas",
+   "task": "Go from a quick paper sketch of a layout to a working app.",
+   "purpose": "An app that follows the layout you drew.",
+   "why": "The fastest way to show Gemini exactly what you have in mind.",
+   "steps": [
+    "Sketch your app on paper: boxes for buttons, text and images.",
+    "Take a photo and upload it in the Gemini app, then select **Canvas**.",
+    "Use the prompt on this page, then refine colours, text and features in conversation."
+   ],
+   "prompt": "Build an app based on this sketch. It is for [audience] to [purpose]. Follow the layout in the drawing, make the buttons work, and use college colours: gold and deep purple.",
+   "tip": "Label your sketch clearly, for example \"Start button\" or \"score here\", so Gemini can read it.",
+   "check": null,
+   "links": [
+    [
+     "Create docs, apps and more with Canvas (Gemini Help)",
+     "https://support.google.com/gemini/answer/16047321"
+    ]
+   ],
+   "app": "build"
+  },
+  {
+   "id": "12.5",
+   "title": "Turn a Report into an Interactive Page",
+   "tool": "Gemini app > Canvas (from a document or Deep Research report)",
+   "task": "Make a document or research report easier to explore and share, as a web page, infographic or quiz.",
+   "purpose": "An interactive page or infographic built from your content.",
+   "why": "People engage with interactive summaries more than long documents.",
+   "steps": [
+    "Open a Deep Research report (Card 2.1), or open Canvas and upload your document.",
+    "Ask Gemini to create a web page, infographic or quiz from it, using the prompt on this page.",
+    "Check every figure and claim against the original."
+   ],
+   "prompt": "Turn this report into an interactive web page for [audience]: a short summary at the top, clickable sections for each key finding, a simple chart of [data], and a five-question quiz at the end to check understanding.",
+   "tip": "Keep the sources: ask Gemini to include a sources section on the page.",
+   "check": null,
+   "links": [
+    [
+     "Canvas overview (Google Gemini)",
+     "https://gemini.google/gp/overview/canvas"
+    ],
+    [
+     "Create docs, apps and more with Canvas (Gemini Help)",
+     "https://support.google.com/gemini/answer/16047321"
+    ]
+   ],
+   "app": "build"
+  },
+  {
+   "id": "12.6",
+   "title": "Improve and Fix Your App",
+   "tool": "Canvas > Code, Show console, Show recent changes",
+   "task": "Fix something that does not work, or make careful improvements.",
+   "purpose": "A working, more polished app, with changes you understand.",
+   "why": "You stay in control of what changes, and can spot problems quickly.",
+   "steps": [
+    "Describe the problem in plain English, using the prompt on this page.",
+    "To see the code, select **Code** at the top right of the Canvas panel. You can edit it directly if you want.",
+    "If something breaks, select **Show console** to see errors, and copy any error message into your prompt.",
+    "Select **Show recent changes** to see what Gemini changed. Canvas saves changes automatically."
+   ],
+   "prompt": "The app has a problem: [describe what happens, eg. the score does not reset when I restart]. Fix only that problem, explain the cause in one sentence, and do not change anything else.",
+   "tip": "Ask for one change at a time and test after each one. Asking Gemini to \"not change anything else\" helps avoid surprises.",
+   "check": null,
+   "links": [
+    [
+     "Create docs, apps and more with Canvas (Gemini Help)",
+     "https://support.google.com/gemini/answer/16047321"
+    ]
+   ],
+   "app": "build"
+  },
+  {
+   "id": "12.7",
+   "title": "Share Your Creation Safely",
+   "tool": "Canvas > Share & export / Share to Classroom",
+   "task": "Share an app or quiz with colleagues or students.",
+   "purpose": "Your creation shared through Google Classroom or Drive, within college settings.",
+   "why": "Students and colleagues can use what you built without any setup.",
+   "steps": [
+    "At the top right of the Canvas panel, select **Share & export**.",
+    "Choose **Share**, or use **Share to Classroom** to attach your creation to an assignment or post.",
+    "Check who can open it. Sharing follows the college's Drive sharing policies.",
+    "Use the prompt on this page to check the app is ready for students first."
+   ],
+   "prompt": "Before I share this app with [level] students, check it: list anything inaccurate, confusing or inaccessible (text size, colour contrast, keyboard use), and anything that collects or stores personal information. Then fix the issues.",
+   "tip": "Never build apps that collect student names or personal data. If an app saves data and is shared by public link, anyone with the link can view and edit that data.",
+   "check": "Sharing from Canvas depends on the college's Gemini app sharing and Drive sharing settings.",
+   "links": [
+    [
+     "Share Gemini Canvas creations to Google Classroom (Workspace Updates, June 2026)",
+     "https://workspaceupdates.googleblog.com/2026/06/educators-and-students-can-now-share-Gemini-Canvas-creations-directly-to-Google-Classroom.html"
+    ],
+    [
+     "Create docs, apps and more with Canvas (Gemini Help)",
+     "https://support.google.com/gemini/answer/16047321"
+    ]
+   ],
+   "app": "build"
   }
  ],
  "problems": [
@@ -1451,14 +1660,16 @@ window.HUB = {
   {
    "slug": "teaching",
    "title": "I need to plan and resource lessons faster",
-   "desc": "Gemini in Classroom tools and study guides.",
+   "desc": "Gemini in Classroom tools, study guides and interactive resources.",
    "cards": [
     "11.1",
     "11.2",
     "11.3",
     "11.4",
     "11.5",
-    "11.6"
+    "11.6",
+    "12.2",
+    "12.3"
    ]
   },
   {
@@ -1468,6 +1679,20 @@ window.HUB = {
    "cards": [
     "1.4",
     "10.5"
+   ]
+  },
+  {
+   "slug": "build",
+   "title": "I want to build my own interactive resources",
+   "desc": "Vibe code quizzes, simulations and tools in Canvas, with no coding needed.",
+   "cards": [
+    "12.1",
+    "12.2",
+    "12.3",
+    "12.4",
+    "12.5",
+    "12.6",
+    "12.7"
    ]
   }
  ],
@@ -1534,16 +1759,16 @@ window.HUB = {
   },
   {
    "day": "Friday",
-   "title": "Share and Celebrate",
+   "title": "Share and Create",
    "apps": [
     "Slides",
     "Vids",
-    "Forms"
+    "Canvas"
    ],
    "steps": [
     "Card 6.1: build slides for next week's update.",
     "Card 7.3: turn them into a short staff video.",
-    "Card 7.1: create a quick pulse survey."
+    "Card 12.2: vibe code an interactive quiz for next week."
    ],
    "prompt": "Draft a short, upbeat staff update celebrating three successes from this week and one focus for next week."
   }
@@ -1622,6 +1847,10 @@ window.HUB = {
    "Connecting the Gemini app to Workspace apps depends on college settings. Contact the BLT team."
   ],
   [
+   "My Canvas app will not preview, or I cannot share it",
+   "Apps that include Workspace data may not preview. Sharing depends on the college's Gemini app sharing and Drive settings, so contact the BLT team if Share is missing."
+  ],
+  [
    "My Workspace Studio flow stopped running",
    "Check the flow is turned on. Education accounts may have daily run limits, so flows can pause until the limit resets."
   ],
@@ -1672,11 +1901,27 @@ window.HUB = {
    "An automation in Workspace Studio, made of a starter (trigger) and steps."
   ],
   [
+   "Vibe coding",
+   "Building a working app by describing it in plain English and refining it through conversation."
+  ],
+  [
    "Gemini in Classroom",
    "Free AI tools for educators in Google Classroom, such as lesson plans and quizzes."
   ]
  ],
  "sources": [
+  [
+   "Create docs, apps and more with Canvas (Gemini Help)",
+   "https://support.google.com/gemini/answer/16047321"
+  ],
+  [
+   "Share Gemini Canvas creations to Google Classroom (Workspace Updates, June 2026)",
+   "https://workspaceupdates.googleblog.com/2026/06/educators-and-students-can-now-share-Gemini-Canvas-creations-directly-to-Google-Classroom.html"
+  ],
+  [
+   "Build interactive assessment tools (free Google for Education course)",
+   "https://edu.exceedlms.com/student/path/2019049-build-interactive-assessment-tools"
+  ],
   [
    "Gemini for Education (Google for Education)",
    "https://edu.google.com/intl/ALL_us/ai/gemini-for-education/"
@@ -1791,6 +2036,11 @@ window.HUB = {
    "Automate the routine",
    "Workspace Studio flows run daily summaries and reminders for you.",
    "Card 10.1"
+  ],
+  [
+   "Vibe code your own resources",
+   "Describe a quiz, simulation or tool and Canvas builds it. Refine it by talking.",
+   "Card 12.1"
   ],
   [
    "Teachers: start in the Gemini tab",
