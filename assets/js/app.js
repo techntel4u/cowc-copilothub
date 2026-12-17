@@ -7,7 +7,9 @@
   var APP = {}; H.apps.forEach(function (a) { APP[a.slug] = a; });
   var PROB = {}; H.problems.forEach(function (p) { PROB[p.slug] = p; });
   var TOTAL = H.cards.length;
-  var COPILOT_URL = 'https://copilot.cloud.microsoft';
+  var M = H.meta;
+  var TOOL_URL = M.url;
+  var PLANS = M.plans || null;
 
   /* ---------- icons (original line icons) */
   var P = {
@@ -28,6 +30,13 @@
     check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
     reset: '<path d="M4 12a8 8 0 1 0 2.5-5.8"/><path d="M4 4v4.5h4.5"/>',
     play: '<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9l5 3-5 3z" fill="currentColor"/>',
+    cap: '<path d="M2.5 9L12 4.5 21.5 9 12 13.5z"/><path d="M6.5 11v4.5c0 1.6 2.5 3 5.5 3s5.5-1.4 5.5-3V11"/><path d="M21.5 9v5"/>',
+    folder: '<path d="M3 6.5A1.5 1.5 0 0 1 4.5 5H9l2 2.5h8.5A1.5 1.5 0 0 1 21 9v9.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5z"/>',
+    plug: '<path d="M9 3v5M15 3v5"/><path d="M6.5 8h11v3a5.5 5.5 0 0 1-11 0z"/><path d="M12 16.5V21"/>',
+    video: '<rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10.5l5-3v9l-5-3z"/>',
+    form: '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8.5 8h7M8.5 12h7M8.5 16h4"/><circle cx="16" cy="16" r="0.8" fill="currentColor"/>',
+    lock: '<rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/>',
+    home: '<path d="M4 11l8-6.5 8 6.5"/><path d="M6.5 9.5V20h11V9.5"/>',
     mailto: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 7l8.5 6 8.5-6"/>'
   };
   function icon(n) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (P[n] || '') + '</svg>'; }
@@ -43,8 +52,8 @@
   function plural(n, w) { return n + ' ' + w + (n === 1 ? '' : 's'); }
   function cardHref(id) { return '#/card/' + id; }
   var store = {
-    get: function (k, d) { try { var v = localStorage.getItem('cowcHub.' + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
-    set: function (k, v) { try { localStorage.setItem('cowcHub.' + k, JSON.stringify(v)); } catch (e) { /* storage unavailable: keep going */ } }
+    get: function (k, d) { try { var v = localStorage.getItem('cowcHub.' + M.key + '.' + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+    set: function (k, v) { try { localStorage.setItem('cowcHub.' + M.key + '.' + k, JSON.stringify(v)); } catch (e) { /* storage unavailable: keep going */ } }
   };
   function tried() { return store.get('tried', []); }
   function isTried(id) { return tried().indexOf(id) > -1; }
@@ -53,6 +62,26 @@
     if (on) t.push(id);
     store.set('tried', t); updateProgress();
   }
+  function myPlan() { return PLANS ? store.get('plan', '') : ''; }
+  function planBadge(c, big) {
+    if (!PLANS || !c.plan) return '';
+    var d = PLANS.defs[c.plan];
+    return '<span class="tag tag--plan tag--' + c.plan + (big ? ' tag--big' : '') + '" title="' + esc(d[1]) + '">' + icon(c.plan === 'premium' ? 'lock' : 'check') + esc(d[0]) + '</span>';
+  }
+  function planWorks(c) { return !PLANS || myPlan() !== 'free' || c.plan !== 'premium'; }
+  function renderPlanSwitch() {
+    var box = document.getElementById('planSwitch'); if (!box) return;
+    if (!PLANS) { box.hidden = true; return; }
+    var p = myPlan();
+    box.hidden = false;
+    box.innerHTML = '<span class="plan-switch__label" id="planLbl">My plan</span><div class="plan-switch__btns" role="group" aria-labelledby="planLbl">' +
+      [['free', 'Free'], ['premium', 'Premium']].map(function (o) { return '<button type="button" data-plan="' + o[0] + '" aria-pressed="' + (p === o[0]) + '">' + o[1] + '</button>'; }).join('') + '</div>';
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-plan]'); if (!b || !PLANS) return;
+    var v = b.getAttribute('data-plan'); store.set('plan', myPlan() === v ? '' : v);
+    renderPlanSwitch(); route(); toast(myPlan() ? 'Plan set to ' + (myPlan() === 'free' ? 'Free' : 'Premium') + '. Tasks are now marked for your plan.' : 'Plan cleared.');
+  });
   function updateProgress() {
     var n = tried().filter(function (id) { return CARD[id]; }).length;
     document.getElementById('progressText').textContent = n + ' of ' + TOTAL + ' tried';
@@ -83,7 +112,7 @@
       return esc(p);
     }).join('');
     var title = opts.title || 'Prompt to Copy';
-    var openBtn = opts.open ? '<a class="btn btn--ghost btn--small" href="' + COPILOT_URL + '" target="_blank" rel="noopener">' + icon('ext') + 'Open Copilot</a>' : '';
+    var openBtn = opts.open ? '<a class="btn btn--ghost btn--small" href="' + TOOL_URL + '" target="_blank" rel="noopener">' + icon('ext') + 'Open ' + esc(M.name) + '</a>' : '';
     return '<div class="slip' + (opts.compact ? ' slip--compact' : '') + '" data-slip>' +
       '<div class="slip__head"><h3>' + (opts.titleHTML || esc(title)) + '</h3></div>' +
       (hasSlots ? '<p class="slip__hint">Select the highlighted parts and type your own details, then copy.</p>' : '') +
@@ -147,18 +176,22 @@
   function tasklist(ids, showApp) {
     return '<ul class="tasklist">' + ids.map(function (id) {
       var c = CARD[id];
-      var tags = (showApp ? '<span class="tag tag--app">' + esc(APP[c.app].name) + '</span>' : '') +
+      var tags = planBadge(c) + (showApp ? '<span class="tag tag--app">' + esc(APP[c.app].name) + '</span>' : '') +
         (c.check ? '<span class="tag tag--it">Check with IT</span>' : '') +
         (isTried(id) ? '<span class="tag tag--done">Tried</span>' : '');
-      return '<li><a href="' + cardHref(id) + '"><span class="num">' + esc(id) + '</span><span><h3>' + esc(c.title) + '</h3><p>' + esc(c.task) + '</p></span><span class="meta">' + tags + '</span></a></li>';
+      return '<li' + (planWorks(c) ? '' : ' class="dim"') + '><a href="' + cardHref(id) + '"><span class="num">' + esc(id) + '</span><span><h3>' + esc(c.title) + '</h3><p>' + esc(c.task) + '</p></span><span class="meta">' + tags + '</span></a></li>';
     }).join('') + '</ul>';
+  }
+  function planCount(a) {
+    var n = a.cards.filter(function (id) { return CARD[id].plan !== 'premium'; }).length;
+    return n === a.cards.length ? ', all work on Free' : n === 0 ? ', Premium only' : ', ' + n + ' work on Free';
   }
   function toolTiles() {
     return '<div class="tools">' + H.apps.map(function (a) {
       var done = a.cards.filter(isTried).length;
-      return '<a class="tool' + (a.slug === 'scheduling' ? ' tool--feature' : '') + '" href="#/tool/' + a.slug + '">' +
+      return '<a class="tool' + (a.slug === M.band.slug ? ' tool--feature' : '') + (a.slug === 'teachers' ? ' tool--teach' : '') + '" href="#/tool/' + a.slug + '">' +
         '<span class="tool__icon">' + icon(a.icon) + '</span><h3>' + esc(a.name) + '</h3><p>' + esc(a.short) + '</p>' +
-        '<span class="count">' + plural(a.cards.length, 'task') + '</span>' +
+        '<span class="count">' + plural(a.cards.length, 'task') + (PLANS ? planCount(a) : '') + '</span>' +
         (done ? '<span class="done-badge">' + done + ' tried</span>' : '') + '</a>';
     }).join('') + '</div>';
   }
@@ -219,39 +252,44 @@
 
   /* ---------- views */
   function viewHome() {
-    var featured = ['inbox', 'meetings', 'write', 'data', 'automate'];
+    var featured = M.featured.filter(function (s) { return PROB[s]; });
     var html = '<section class="hero"><div class="hero__inner">' +
+      '<p class="hero__tool">' + esc(M.fullName) + '</p>' +
       '<h1>What do you need to get done today?</h1>' +
-      '<p class="hero__lede">Practical, ready-to-use Copilot help for staff at City of Wolverhampton College. Find your task, follow the steps, then copy a prompt that is ready to use.</p>' +
+      '<p class="hero__lede">' + esc(M.heroLede) + '</p>' +
       '<div class="search" role="search"><label for="q">Describe a task or problem</label><div class="search__field">' + icon('search') +
-      '<input id="q" type="search" autocomplete="off" placeholder="eg. summarise a long email thread" aria-controls="qres"></div>' +
+      '<input id="q" type="search" autocomplete="off" placeholder="' + esc(M.examples[0]) + '" aria-controls="qres"></div>' +
       '<div class="results" id="qres" hidden></div></div>' +
       '<div class="chips" aria-label="Common problems">' + featured.map(function (s) { return '<a class="chip" href="#/problem/' + s + '">' + esc(PROB[s].title) + '</a>'; }).join('') + '</div>' +
       '</div></section>';
 
+    if (PLANS) {
+      html += '<section class="planbar"><div class="wrap planbar__inner"><div><h2>Free or Premium?</h2><p>Every task is marked so you know whether it works on your plan. Choose your plan in the top bar to highlight what will work for you.</p></div>' +
+        '<ul class="planbar__keys">' + ['free', 'limited', 'premium'].map(function (k) { return '<li>' + planBadge({ plan: k }, true) + '<span>' + esc(PLANS.defs[k][1]) + '</span></li>'; }).join('') + '</ul>' +
+        '<a class="btn btn--ghost btn--small" href="#/start#plan">How to check your plan</a></div></section>';
+    }
+
     html += '<section class="section"><div class="wrap">' +
-      '<div class="section__head"><div><h2>Find Help Your Way</h2><p>Start with the Microsoft 365 app you are using, or with the problem you want to solve.</p></div></div>' +
+      '<div class="section__head"><div><h2>Find Help Your Way</h2><p>Start with the app you are using, or with the problem you want to solve.</p></div></div>' +
       '<div class="switch" role="tablist" aria-label="Browse by"><button role="tab" id="tab-tools" aria-selected="true" aria-controls="panel-tools">By Tool</button><button role="tab" id="tab-problems" aria-selected="false" aria-controls="panel-problems">By Problem</button></div>' +
       '<div id="panel-tools" role="tabpanel" aria-labelledby="tab-tools">' + toolTiles() + '</div>' +
       '<div id="panel-problems" role="tabpanel" aria-labelledby="tab-problems" hidden>' + problemList(H.problems) + '</div>' +
       '</div></section>';
 
-    html += '<section class="section section--tint"><div class="wrap"><div class="section__head"><div><h2>New to Copilot? Start Here</h2><p>Four steps, about an hour in total, spread across your first week.</p></div></div>' +
-      '<div class="steps4">' +
-      '<a href="#/start#setup"><h3>Set Up Copilot for Your Role</h3><p>Open the Copilot app and teach it who you are with custom instructions.</p></a>' +
-      '<a href="#/start#prompting"><h3>Learn the Prompt Formula</h3><p>Goal, context, source and expectations. Practise with the prompt builder.</p></a>' +
-      '<a href="#/start#quickwins"><h3>Try the Top 10 Quick Wins</h3><p>The tasks that save senior leaders the most time from day one.</p></a>' +
-      '<a href="#/tool/scheduling"><h3>Put Routine Work on a Schedule</h3><p>Let Copilot prepare your briefings and weekly checks for you.</p></a>' +
-      '</div></div></section>';
+    html += '<section class="section section--tint"><div class="wrap"><div class="section__head"><div><h2>New to ' + esc(M.name) + '? Start Here</h2><p>Four steps, spread across your first week.</p></div></div>' +
+      '<div class="steps4">' + M.steps4.map(function (s) { return '<a href="' + s[2] + '"><h3>' + esc(s[0]) + '</h3><p>' + esc(s[1]) + '</p></a>'; }).join('') + '</div></div></section>';
 
-    html += '<section class="band"><div class="wrap"><div><h2>Let Copilot Do the Routine</h2>' +
-      '<p>Scheduled tasks run a prompt for you automatically, so a briefing is waiting before you start the day. Set them up once and they repeat on the schedule you choose.</p>' +
-      '<a class="btn btn--gold" href="#/tool/scheduling">See the Scheduling Tasks</a></div>' +
-      '<ol class="timeline" aria-label="Example week of scheduled tasks">' +
-      '<li><time>Weekdays, 7.30am</time><span>Meeting-prep pack for each of today\'s meetings</span></li>' +
-      '<li><time>Weekdays, 8am</time><span>Morning brief: deadlines, urgent emails and replies waiting</span></li>' +
-      '<li><time>Thursdays, 3pm</time><span>Who is waiting for a reply or decision from me?</span></li>' +
-      '<li><time>Fridays, 2pm</time><span>Week wrap-up and priorities for next week</span></li>' +
+    if (APP.teachers) {
+      var t = APP.teachers;
+      html += '<section class="section"><div class="wrap teachband"><div><span class="teachband__icon">' + icon('cap') + '</span><h2>Support for Teachers</h2><p>' + rich(t.intro) + '</p>' +
+        '<a class="btn" href="#/tool/teachers">Explore Teaching Tasks</a></div><ul class="teachband__list">' +
+        t.cards.slice(0, 6).map(function (id) { return '<li><a href="' + cardHref(id) + '"><strong>' + esc(CARD[id].title) + '</strong><span>' + esc(CARD[id].task) + '</span></a></li>'; }).join('') + '</ul></div></section>';
+    }
+
+    var b = M.band;
+    html += '<section class="band"><div class="wrap"><div><h2>' + esc(b.title) + '</h2><p>' + esc(b.text) + '</p>' +
+      '<a class="btn btn--gold" href="#/tool/' + b.slug + '">' + esc(b.cta) + '</a></div>' +
+      '<ol class="timeline" aria-label="Examples of automated tasks">' + b.timeline.map(function (x) { return '<li><time>' + esc(x[0]) + '</time><span>' + esc(x[1]) + '</span></li>'; }).join('') +
       '</ol></div></section>';
     main.innerHTML = html;
 
@@ -263,24 +301,29 @@
       });
       t.addEventListener('keydown', function (e) { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { var o = t === tabs[0] ? tabs[1] : tabs[0]; o.focus(); o.click(); } });
     });
-    // gentle rotating placeholder examples
-    var ex = ['eg. summarise a long email thread', 'eg. turn my report into slides', 'eg. analyse attendance data', 'eg. a daily briefing every morning', 'eg. catch up on a meeting I missed'];
-    var i = 0, inp = document.getElementById('q');
+    var ex = M.examples, i = 0, inp = document.getElementById('q');
     if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       var iv = setInterval(function () { if (!document.body.contains(inp)) return clearInterval(iv); if (document.activeElement !== inp && !inp.value) { i = (i + 1) % ex.length; inp.placeholder = ex[i]; } }, 3200);
     }
   }
 
   function viewTools() {
-    main.innerHTML = pagehead('Tools', 'Choose the Microsoft 365 app you are working in. Each one has task cards with steps and prompts ready to copy.') +
+    main.innerHTML = pagehead('Tools', 'Choose the area you are working in. Each one has task cards with steps and prompts ready to copy.') +
       '<section class="section"><div class="wrap">' + toolTiles() + '</div></section>';
   }
 
   function viewTool(slug) {
     var a = APP[slug]; if (!a) return notFound();
-    var training = a.training ? '<p class="training">Free Microsoft training: <a href="' + a.training[1] + '" target="_blank" rel="noopener">' + esc(a.training[0]) + '</a></p>' : '';
+    var training = a.training ? '<p class="training">Free training: <a href="' + a.training[1] + '" target="_blank" rel="noopener">' + esc(a.training[0]) + '</a></p>' : '';
     main.innerHTML = pagehead(a.name, a.short, '<a href="#/tools">Tools</a> / ' + esc(a.name), a.icon, training) +
-      '<section class="section"><div class="wrap"><p class="intro">' + rich(a.intro) + '</p>' + tasklist(a.cards) + '</div></section>';
+      '<section class="section"><div class="wrap"><p class="intro">' + rich(a.intro) + '</p>' + planHint() + tasklist(a.cards) + '</div></section>';
+  }
+  function planHint() {
+    if (!PLANS) return '';
+    var p = myPlan();
+    if (!p) return '<p class="planhint">' + icon('lock') + '<span>Set <strong>My plan</strong> in the top bar to see which of these tasks will work for you. Not sure? <a href="#/start#plan">Check your plan</a>.</span></p>';
+    if (p === 'free') return '<p class="planhint">' + icon('lock') + '<span>You are on the <strong>free plan</strong>. Tasks marked Premium Only are faded because they will not work for you.</span></p>';
+    return '';
   }
 
   function viewProblems() {
@@ -292,7 +335,7 @@
     var p = PROB[slug]; if (!p) return notFound();
     var others = H.problems.filter(function (x) { return x.slug !== slug; }).slice(0, 4);
     main.innerHTML = pagehead(p.title, p.desc, '<a href="#/problems">Problems</a> / ' + esc(p.title)) +
-      '<section class="section"><div class="wrap"><p class="intro">Work through these in order, or jump to the one that fits. Each card has steps and a prompt to copy.</p>' + tasklist(p.cards, true) +
+      '<section class="section"><div class="wrap"><p class="intro">Work through these in order, or jump to the one that fits. Each card has steps and a prompt to copy.</p>' + planHint() + tasklist(p.cards, true) +
       '<h2 style="margin-top:56px">Other Problems Staff Often Have</h2>' + problemList(others) + '</div></section>';
   }
 
@@ -305,11 +348,19 @@
       return '<li><label><input type="checkbox" data-step="' + k + '"' + (stepsDone.indexOf(k) > -1 ? ' checked' : '') + '><span class="box" aria-hidden="true"></span><span class="txt">' + rich(s) + '</span></label></li>';
     }).join('') + '</ol>';
     var learn = c.links && c.links.length ? '<div class="learn"><h3>Learn More</h3><ul>' + c.links.map(function (l) { return '<li><a href="' + l[1] + '" target="_blank" rel="noopener">' + icon('ext') + '<span>' + esc(l[0]) + '</span></a></li>'; }).join('') + '</ul></div>' : '';
-    var open = ['copilot-app', 'agents', 'scheduling'].indexOf(c.app) > -1;
+    var open = M.openApps.indexOf(c.app) > -1;
     var done = isTried(id);
     var crumbs = '<a href="#/tools">Tools</a> / <a href="#/tool/' + a.slug + '">' + esc(a.name) + '</a> / Card ' + esc(id);
+    var planBox = '';
+    if (PLANS && c.plan) {
+      var p = myPlan(), d = PLANS.defs[c.plan];
+      var warn = p === 'free' && c.plan === 'premium';
+      planBox = '<div class="planbox planbox--' + c.plan + (warn ? ' planbox--warn' : '') + '">' + planBadge(c, true) +
+        '<p>' + (warn ? '<strong>This task will not work on the free plan.</strong> ' : '') + rich(c.planNote || d[1]) + '</p></div>';
+    }
     main.innerHTML = pagehead(c.title, c.task, crumbs, a.icon) +
-      '<div class="wrap card"><div class="card__main">' +
+      (planBox ? '<div class="wrap planwrap">' + planBox + '</div>' : '') +
+      '<div class="wrap card' + (planBox ? ' card--afterplan' : '') + '"><div class="card__main">' +
       '<h2>About This Task</h2><dl class="facts"><dt>Tool</dt><dd><strong>' + esc(c.tool) + '</strong></dd><dt>Purpose</dt><dd>' + rich(c.purpose) + '</dd><dt>Why use this</dt><dd>' + rich(c.why) + '</dd></dl>' +
       '<h2>What to Do</h2><p class="muted">Tick each step as you go. Your ticks are saved in this browser.</p>' + steps +
       '<div class="tip"><strong>Tip</strong><p>' + rich(c.tip) + '</p></div>' +
@@ -320,7 +371,7 @@
       '</nav></div>' +
       '<aside class="card__side">' + slipHTML(c.prompt, { open: open }) +
       '<div class="tried"><button type="button" class="btn ' + (done ? 'btn--gold' : 'btn--ghost') + '" id="triedBtn" aria-pressed="' + done + '">' + icon('check') + (done ? 'Tried It' : 'Mark as Tried') + '</button>' +
-      '<a href="mailto:blt@wolvcoll.ac.uk?subject=' + encodeURIComponent('Copilot Hub: help with card ' + id + ' ' + c.title) + '">Stuck? Email the BLT team</a></div>' + learn + '</aside></div>';
+      '<a href="mailto:blt@wolvcoll.ac.uk?subject=' + encodeURIComponent('AI Learning Hub (' + M.name + '): help with card ' + id + ' ' + c.title) + '">Stuck? Email the BLT team</a></div>' + learn + '</aside></div>';
 
     main.querySelectorAll('[data-step]').forEach(function (cb) {
       cb.addEventListener('change', function () {
@@ -334,60 +385,58 @@
   }
 
   function viewStart() {
-    var qw = H.quickwins.map(function (q, k) { return q[0]; });
-    var html = pagehead('Start Here', 'Everything you need before your first task: how this site works, how to write a good prompt, what Premium adds and how to use Copilot safely.');
-    html += '<section class="section" id="setup"><div class="wrap two"><div class="prose"><h2>How This Site Works</h2>' +
-      '<p>Copilot Hub is designed for you to use on your own, at your own pace. Every task follows the same pattern:</p>' +
-      '<ol><li>Find a task by tool, by problem, or with the search box on the home page.</li><li>Read why it helps and follow the steps, ticking each one off.</li><li>Fill in the highlighted parts of the prompt, copy it, and paste it into Copilot.</li><li>Mark the card as tried. Your progress is saved in this browser.</li></ol>' +
-      '<p>If anything does not match what you see on screen, Copilot may have changed since this was written, or the feature may be switched off for the college. Contact the Business Learning Technologies Team at <a href="mailto:blt@wolvcoll.ac.uk">blt@wolvcoll.ac.uk</a>.</p></div>' +
-      '<div><h2>Set Up Copilot (10 Minutes)</h2>' + tasklist(['1.3', '1.1', '1.7']) +
-      '<p class="muted" style="margin-top:14px">Open Copilot at <a href="' + COPILOT_URL + '" target="_blank" rel="noopener">copilot.cloud.microsoft</a> or from the Copilot button in Teams.</p></div></div></section>';
+    var qw = H.quickwins.map(function (q) { return q[0]; });
+    var F = M.formula, CMP = M.compare;
+    var html = pagehead('Start Here', 'Everything you need before your first task: how this space works, how to write a good prompt, what your plan includes and how to use ' + M.name + ' safely.');
+    html += '<section class="section" id="setup"><div class="wrap two"><div class="prose"><h2>How This Space Works</h2>' +
+      '<p>This space is designed for you to use on your own, at your own pace. Every task follows the same pattern:</p>' +
+      '<ol><li>Find a task by tool, by problem, or with the search box on the home page.</li><li>Read why it helps and follow the steps, ticking each one off.</li><li>Fill in the highlighted parts of the prompt, copy it, and paste it into ' + esc(M.name) + '.</li><li>Mark the card as tried. Your progress is saved in this browser.</li></ol>' +
+      '<p>If anything does not match what you see on screen, the tool may have changed since this was written, or the feature may be switched off for the college. Contact the Business Learning Technologies Team at <a href="mailto:blt@wolvcoll.ac.uk">blt@wolvcoll.ac.uk</a>.</p></div>' +
+      '<div><h2>Set Up ' + esc(M.name) + '</h2>' + tasklist(M.setup) +
+      '<p class="muted" style="margin-top:14px">' + esc(M.setupNote) + ' <a href="' + TOOL_URL + '" target="_blank" rel="noopener">Open ' + esc(M.urlLabel) + '</a></p></div></div></section>';
 
-    html += '<section class="section section--tint" id="prompting"><div class="wrap"><h2>The Four-Part Prompt Formula</h2>' +
-      '<p>Microsoft recommends four elements for a strong prompt. You don\'t need all four every time, but the more you give, the better the result.</p>' +
-      '<div class="formula"><div><b>Goal</b>What do you want?</div><div><b>Context</b>Why, and who is it for?</div><div><b>Source</b>What should Copilot use? Type / to pick a file, email or meeting.</div><div><b>Expectations</b>How should it look: format, length, tone?</div></div>' +
+    if (PLANS) {
+      html += '<section class="section section--tint" id="plan"><div class="wrap two"><div><h2>Which Plan Am I On?</h2>' +
+        '<p>All staff have the free <strong>Copilot Chat</strong> with their college Microsoft 365 account. Some staff also have the paid <strong>Microsoft 365 Copilot (Premium)</strong> licence. Quick ways to tell:</p>' +
+        '<ul><li>If you can see the <strong>Researcher</strong> and <strong>Analyst</strong> agents in the Copilot app, you are likely on Premium.</li><li>If Copilot can answer questions about your files and Teams chats without you uploading them, you are on Premium.</li><li>If you are not sure, Microsoft explains how to check: <a href="' + PLANS.checkLink[1] + '" target="_blank" rel="noopener">' + esc(PLANS.checkLink[0]) + '</a>, or ask the BLT team.</li></ul>' +
+        '<p>Then set <strong>My plan</strong> in the top bar. Tasks that need Premium will be faded if you choose Free.</p></div>' +
+        '<div><h3>What the Labels Mean</h3><ul class="planbar__keys planbar__keys--stack">' + ['free', 'limited', 'premium'].map(function (k) { return '<li>' + planBadge({ plan: k }, true) + '<span>' + esc(PLANS.defs[k][1]) + '</span></li>'; }).join('') + '</ul></div></div></section>';
+    }
+
+    html += '<section class="section' + (PLANS ? '' : ' section--tint') + '" id="prompting"><div class="wrap"><h2>The Four-Part Prompt Formula</h2><p>' + esc(F.intro) + '</p>' +
+      '<div class="formula">' + F.parts.map(function (p) { return '<div><b>' + esc(p[0]) + '</b>' + esc(p[1]) + '</div>'; }).join('') + '</div>' +
       '<div class="two"><div><h3>Build Your Own Prompt</h3><div class="builder">' +
-      '<label for="bg">Goal <span>what you want</span></label><textarea id="bg" rows="2">Draft a one-page briefing</textarea>' +
-      '<label for="bc">Context <span>why and who for</span></label><textarea id="bc" rows="2">for governors, who are not data specialists, ahead of next week\'s meeting</textarea>' +
-      '<label for="bs">Source <span>what to use</span></label><textarea id="bs" rows="2">using /Q1 Retention Report and /SAR draft</textarea>' +
-      '<label for="be">Expectations <span>format, length, tone</span></label><textarea id="be" rows="2">Use three headings, plain English, under 400 words.</textarea>' +
+      F.parts.map(function (p, k) { return '<label for="b' + k + '">' + esc(p[0]) + ' <span>' + esc(p[1]) + '</span></label><textarea id="b' + k + '" rows="2">' + esc(F.defaults[k]) + '</textarea>'; }).join('') +
       '</div></div><div id="builderOut"></div></div>' +
-      '<p style="margin-top:26px"><a href="https://learn.microsoft.com/training/modules/write-effective-prompts-do-more-prompting/" target="_blank" rel="noopener">Free Microsoft Learn module: Write effective prompts</a></p></div></section>';
+      '<p style="margin-top:26px"><a href="' + F.link[1] + '" target="_blank" rel="noopener">' + esc(F.link[0]) + '</a></p></div></section>';
 
-    html += '<section class="section"><div class="wrap"><h2>What Copilot Premium Gives You</h2>' +
-      '<p>Your college account includes Copilot Chat. The Microsoft 365 Copilot (Premium) licence adds the following.</p><div class="tablewrap"><table class="cmp"><thead><tr><th>Capability</th><th>Copilot Chat (included)</th><th>Copilot Premium</th></tr></thead><tbody>' +
-      [['Secure AI chat in the Copilot app', 'Yes', 'Yes'], ['Answers that draw on your email, files, meetings, calendar and chats', 'No: mainly web information', 'Yes'],
-       ['Full Copilot in Word, Excel, PowerPoint and OneNote', 'Limited (fair-use limits)', 'Yes (fair-use limits apply)'], ['Copilot in Outlook and Teams meetings', 'Limited', 'Yes'],
-       ['Researcher and Analyst reasoning agents', 'No', 'Yes (monthly usage limits)'], ['Facilitator agent in Teams meetings', 'No', 'Yes'],
-       ['Scheduled tasks', 'No', 'Yes'], ['Copilot Notebooks', 'Included with A1, A3 and A5 education licences', 'Yes']]
-        .map(function (r) { return '<tr><td>' + r.join('</td><td>') + '</td></tr>'; }).join('') +
-      '</tbody></table></div><p class="muted" style="margin-top:10px">Source: <a href="https://learn.microsoft.com/copilot/plan/copilot-overview" target="_blank" rel="noopener">Microsoft Copilot overview</a>. What you see may depend on how the college has set up Copilot.</p></div></section>';
+    html += '<section class="section' + (PLANS ? ' section--tint' : '') + '"><div class="wrap"><h2>' + esc(CMP.title) + '</h2><p>' + esc(CMP.intro) + '</p><div class="tablewrap"><table class="cmp"><thead><tr>' +
+      CMP.head.map(function (h) { return '<th>' + esc(h) + '</th>'; }).join('') + '</tr></thead><tbody>' +
+      CMP.rows.map(function (r) { return '<tr><td>' + r.map(esc).join('</td><td>') + '</td></tr>'; }).join('') +
+      '</tbody></table></div><p class="muted" style="margin-top:10px">Source: <a href="' + CMP.source[1] + '" target="_blank" rel="noopener">' + esc(CMP.source[0]) + '</a>. What you see may depend on college settings.</p></div></section>';
 
-    html += '<section class="section section--tint" id="safe"><div class="wrap"><h2>Use Copilot Safely</h2>' +
-      '<p>Copilot works inside the college\'s Microsoft 365 environment and only sees content you already have permission to open. You are still responsible for what you do with its output.</p>' +
+    html += '<section class="section' + (PLANS ? '' : ' section--tint') + '" id="safe"><div class="wrap"><h2>Use ' + esc(M.name) + ' Safely</h2>' +
+      '<p>Use your college account, not a personal one. ' + esc(M.name) + ' only sees content your account can access, and you are responsible for what you do with its output.</p>' +
       '<div class="traffic">' +
-      '<section class="t-go"><h3><span class="badge-ico">' + '&#10003;' + '</span>Go Ahead</h3><ul><li>Drafting emails, letters and reports</li><li>Summarising meetings and documents</li><li>Analysing data you already hold</li><li>Planning, agendas and presentations</li></ul></section>' +
+      '<section class="t-go"><h3><span class="badge-ico">&#10003;</span>Go Ahead</h3><ul><li>Drafting emails, letters and reports</li><li>Summarising meetings and documents</li><li>Analysing data you already hold</li><li>Planning, agendas and presentations</li></ul></section>' +
       '<section class="t-check"><h3><span class="badge-ico">!</span>Check First</h3><ul><li>Anything with student or staff names</li><li>Figures for governors or Ofsted</li><li>Statements about policy or law</li><li>Anything sent outside the college</li></ul></section>' +
       '<section class="t-stop"><h3><span class="badge-ico">&#10005;</span>Stop</h3><ul><li>Pasting college data into personal AI tools</li><li>Final decisions on safeguarding, HR or discipline</li><li>Sending AI drafts without reading them</li><li>Treating AI output as fact without checking it</li></ul></section>' +
       '</div></div></section>';
 
-    html += '<section class="section" id="quickwins"><div class="wrap two"><div><h2>Top 10 Quick Wins</h2><p>If you only try ten things in your first week, make it these.</p>' + tasklist(qw, true) + '</div>' +
+    html += '<section class="section' + (PLANS ? ' section--tint' : '') + '" id="quickwins"><div class="wrap two"><div><h2>Top 10 Quick Wins</h2><p>If you only try ten things in your first week, make it these.</p>' + tasklist(qw, true) + '</div>' +
       '<div><h2>Your First Week</h2><ol class="setup">' +
-      [['Monday', 'Set your custom instructions and try the morning catch-up.', ['1.3', '1.1']], ['Tuesday', 'Summarise and reply to email with Copilot.', ['2.2', '2.3']],
-       ['Wednesday', 'Use Recap after a Teams meeting.', ['3.1']], ['Thursday', 'Draft a document from existing files.', ['4.1']],
-       ['Friday', 'Turn that document into a presentation, then schedule your daily morning brief.', ['6.1', '10.1']]]
-        .map(function (d) { return '<li style="padding:14px 0"><strong style="font-family:var(--display);font-size:1.3rem">' + d[0] + '</strong><br>' + esc(d[1]) + ' ' + d[2].map(function (x) { return '<a href="' + cardHref(x) + '">Card ' + x + '</a>'; }).join(', ') + '</li>'; }).join('') +
+      M.firstWeek.map(function (d) { return '<li style="padding:14px 0"><strong style="font-family:var(--display);font-size:1.3rem">' + esc(d[0]) + '</strong><br>' + esc(d[1]) + ' ' + d[2].map(function (x) { return '<a href="' + cardHref(x) + '">Card ' + x + '</a>'; }).join(', ') + '</li>'; }).join('') +
       '</ol><p style="margin-top:18px"><a class="btn btn--ghost" href="#/week">See a Full Week of Workflows</a></p></div></div></section>';
 
-    html += '<section class="section section--tint" id="progress"><div class="wrap"><h2>Your Progress</h2><div id="progBox"></div></div></section>';
+    html += '<section class="section' + (PLANS ? '' : ' section--tint') + '" id="progress"><div class="wrap"><h2>Your Progress</h2><div id="progBox"></div></div></section>';
     main.innerHTML = html;
 
-    // builder
-    var ids = ['bg', 'bc', 'bs', 'be'];
+    var ids = F.parts.map(function (p, k) { return 'b' + k; });
     function build() {
       var v = ids.map(function (k) { return document.getElementById(k).value.trim().replace(/[.\s]+$/, ''); });
-      var first = v.slice(0, 3).filter(Boolean).join(' ');
-      var txt = [first, v[3]].filter(Boolean).map(function (x) { return x.charAt(0).toUpperCase() + x.slice(1) + '.'; }).join(' ');
+      var last = v[v.length - 1];
+      var first = v.slice(0, -1).filter(Boolean).join(' ');
+      var txt = [first, last].filter(Boolean).map(function (x) { return x.charAt(0).toUpperCase() + x.slice(1) + '.'; }).join(' ');
       document.getElementById('builderOut').innerHTML = slipHTML(txt || 'Start typing in the boxes to build your prompt.', { title: 'Your Prompt', open: true });
     }
     ids.forEach(function (k) { document.getElementById(k).addEventListener('input', build); }); build();
@@ -411,17 +460,19 @@
     main.innerHTML = pagehead('Prompt Bank', 'Every prompt in one place. Filter by tool or search, fill in the highlighted parts, then copy.') +
       '<section class="section"><div class="wrap"><div class="filters"><input type="search" id="pf" placeholder="Search prompts, eg. governors" aria-label="Search prompts">' +
       '<button class="fbtn" data-app="" aria-pressed="true">All</button>' + H.apps.map(function (a) { return '<button class="fbtn" data-app="' + a.slug + '" aria-pressed="false">' + esc(a.name) + '</button>'; }).join('') +
-      '</div><p class="count-line" id="pcount" aria-live="polite"></p><div class="bank" id="bank"></div></div></section>';
-    var appF = '', q = '';
+      '</div>' + (PLANS ? '<div class="filters"><span class="muted">Plan:</span><button class="fbtn pbtn" data-pf="" aria-pressed="true">Any</button><button class="fbtn pbtn" data-pf="nofree" aria-pressed="false">Works on Free</button><button class="fbtn pbtn" data-pf="premium" aria-pressed="false">Premium only</button></div>' : '') +
+      '<p class="count-line" id="pcount" aria-live="polite"></p><div class="bank" id="bank"></div></div></section>';
+    var appF = '', q = '', pf = PLANS && myPlan() === 'free' ? 'nofree' : '';
     function render() {
-      var list = H.cards.filter(function (c) { return (!appF || c.app === appF) && (!q || (c.title + ' ' + c.prompt + ' ' + c.task).toLowerCase().indexOf(q) > -1); });
+      var list = H.cards.filter(function (c) { return (!appF || c.app === appF) && (!q || (c.title + ' ' + c.prompt + ' ' + c.task).toLowerCase().indexOf(q) > -1) && (!pf || (pf === 'nofree' ? c.plan !== 'premium' : c.plan === 'premium')); });
       document.getElementById('pcount').textContent = plural(list.length, 'prompt');
       document.getElementById('bank').innerHTML = list.map(function (c) {
-        return '<div class="bank__item"><span class="tag tag--app">' + esc(APP[c.app].name) + '</span>' +
+        return '<div class="bank__item"><span class="tag tag--app">' + esc(APP[c.app].name) + '</span> ' + planBadge(c) +
           slipHTML(c.prompt, { compact: true, titleHTML: '<a href="' + cardHref(c.id) + '">' + esc(c.id + ' ' + c.title) + '</a>' }) + '</div>';
       }).join('') || '<p>No prompts match. Clear the search or choose All.</p>';
     }
-    main.querySelectorAll('.fbtn').forEach(function (b) { b.addEventListener('click', function () { appF = b.getAttribute('data-app'); main.querySelectorAll('.fbtn').forEach(function (x) { x.setAttribute('aria-pressed', x === b); }); render(); }); });
+    main.querySelectorAll('.fbtn:not(.pbtn)').forEach(function (b) { b.addEventListener('click', function () { appF = b.getAttribute('data-app'); main.querySelectorAll('.fbtn:not(.pbtn)').forEach(function (x) { x.setAttribute('aria-pressed', x === b); }); render(); }); });
+    main.querySelectorAll('.pbtn').forEach(function (b) { if (b.getAttribute('data-pf') === pf) { main.querySelectorAll('.pbtn').forEach(function (x) { x.setAttribute('aria-pressed', x === b); }); } b.addEventListener('click', function () { pf = b.getAttribute('data-pf'); main.querySelectorAll('.pbtn').forEach(function (x) { x.setAttribute('aria-pressed', x === b); }); render(); }); });
     document.getElementById('pf').addEventListener('input', function (e) { q = e.target.value.trim().toLowerCase(); render(); });
     render();
   }
@@ -436,7 +487,7 @@
   }
 
   function viewExperts() {
-    main.innerHTML = pagehead('Ideas From the Experts', 'Leading YouTube channels that teach Microsoft 365 Copilot for work, and the ideas from them we built into this site.') +
+    main.innerHTML = pagehead('Ideas From the Experts', 'Leading YouTube channels that teach ' + M.name + ' for creativity, productivity and efficiency, and the ideas from them we built into this space.') +
       '<section class="section"><div class="wrap"><h2>Channels Worth Following</h2><p>Copilot changes every month, so these channels are a good way to keep up. Several creators work for Microsoft but describe their channels as personal projects.</p>' +
       '<ul class="experts">' + H.experts.map(function (e) { return '<li><h3><a href="' + e[1] + '" target="_blank" rel="noopener">' + esc(e[0]) + '</a></h3><p>' + esc(e[2]) + '</p></li>'; }).join('') + '</ul>' +
       '<h2 style="margin-top:56px">Ideas We Built In</h2><div class="tablewrap"><table class="cmp"><thead><tr><th>Idea</th><th>What it means for you</th><th>Where to find it</th></tr></thead><tbody>' +
@@ -447,10 +498,10 @@
   function viewHelp() {
     main.innerHTML = pagehead('Help', 'Answers to common problems, a glossary of Copilot terms, and who to contact.') +
       '<section class="section"><div class="wrap"><div class="contact"><span class="pagehead__icon" style="background:var(--purple);color:var(--gold)">' + icon('mailto') + '</span>' +
-      '<div><p class="big">Business Learning Technologies Team</p><p>For help with anything on this site or with Copilot, email <a href="mailto:blt@wolvcoll.ac.uk"><strong>blt@wolvcoll.ac.uk</strong></a>. Include the card number if your question is about a specific task.</p></div></div></div></section>' +
+      '<div><p class="big">Business Learning Technologies Team</p><p>For help with anything on this site or with ' + esc(M.name) + ', email <a href="mailto:blt@wolvcoll.ac.uk"><strong>blt@wolvcoll.ac.uk</strong></a>. Include the card number if your question is about a specific task.</p></div></div></div></section>' +
       '<section class="section section--tint"><div class="wrap two"><div><h2>Troubleshooting</h2><div class="faq">' + H.trouble.map(function (t) { return '<details><summary>' + esc(t[0]) + '</summary><p>' + rich(t[1]) + '</p></details>'; }).join('') + '</div></div>' +
       '<div><h2>Keep Learning</h2><ul class="setup">' +
-      [['Ideas from the experts: YouTube channels', '#/experts', false], ['A week with Copilot: worked workflows', '#/week', false], ['Microsoft Copilot video tutorials', 'https://support.microsoft.com/en-gb/topic/25a1b328-79be-4e8a-af96-1f894e52bcf6', true], ['Microsoft Copilot Academy', 'https://aka.ms/copilotacademy', true], ['Download the full guide (Word)', 'downloads/The-Ultimate-Copilot-Guide.docx', false]]
+      [['Ideas from the experts: YouTube channels', '#/experts', false], ['A week with Copilot: worked workflows', '#/week', false], ['Microsoft Copilot video tutorials', 'https://support.microsoft.com/en-gb/topic/25a1b328-79be-4e8a-af96-1f894e52bcf6', true], ['Microsoft Copilot Academy', 'https://aka.ms/copilotacademy', true], ['Back to the AI Learning Hub (all tools)', '../', false]].concat(M.download ? [['Download the full guide (Word)', M.download, false]] : [])
         .map(function (l) { return '<li style="padding:12px 0"><a href="' + l[1] + '"' + (l[2] ? ' target="_blank" rel="noopener"' : '') + '>' + esc(l[0]) + '</a></li>'; }).join('') + '</ul></div></div></section>' +
       '<section class="section"><div class="wrap"><h2>Glossary</h2><dl class="gloss">' + H.glossary.map(function (g) { return '<dt>' + esc(g[0]) + '</dt><dd>' + esc(g[1]) + '</dd>'; }).join('') + '</dl>' +
       '<h2 id="sources" style="margin-top:56px">Sources</h2><p class="muted">Features, limits and steps on this site were checked against Microsoft documentation in December 2026.</p><ul>' +
@@ -465,6 +516,15 @@
   /* ---------- router */
   var ROUTES = { '': viewHome, start: viewStart, tools: viewTools, tool: viewTool, problems: viewProblems, problem: viewProblem, card: viewCard, prompts: viewPrompts, week: viewWeek, experts: viewExperts, help: viewHelp };
   var NAVMAP = { start: 'start', tools: 'tools', tool: 'tools', card: 'tools', problems: 'problems', problem: 'problems', prompts: 'prompts', help: 'help', experts: 'help', week: 'start' };
+  function buildNav() {
+    var n = document.getElementById('nav');
+    n.innerHTML = [['start', 'Start Here', '#/start'], ['tools', 'Tools', '#/tools'], ['problems', 'Problems', '#/problems'], ['scheduling', APP[M.band.slug].name.split(' ')[0] === 'Scheduled' ? 'Scheduling' : 'Scheduling', '#/tool/' + M.band.slug]]
+      .concat(APP.teachers ? [['teachers', 'Teachers', '#/tool/teachers']] : []).concat([['prompts', 'Prompt Bank', '#/prompts'], ['help', 'Help', '#/help']])
+      .map(function (x) { return '<a href="' + x[2] + '" data-nav="' + x[0] + '">' + x[1] + '</a>'; }).join('');
+    document.getElementById('toolName').textContent = M.name;
+    document.querySelectorAll('[data-tool-name]').forEach(function (e) { e.textContent = M.name; });
+    var dl = document.getElementById('dlLink'); if (dl) { if (M.download) dl.href = M.download; else dl.parentNode.remove(); }
+  }
   var TITLES = { start: 'Start Here', tools: 'Tools', problems: 'Problems', prompts: 'Prompt Bank', week: 'A Week With Copilot', experts: 'Ideas From the Experts', help: 'Help' };
   function route() {
     var raw = location.hash.replace(/^#/, '');
@@ -472,11 +532,13 @@
     var seg = path.split('/'); var name = seg[0] || ''; var arg = seg.slice(1).join('/');
     (ROUTES[name] || notFound)(decodeURIComponent(arg));
     var navKey = NAVMAP[name];
-    if (name === 'tool' && arg === 'scheduling') navKey = 'scheduling';
-    if (name === 'card' && CARD[arg] && CARD[arg].app === 'scheduling') navKey = 'scheduling';
+    if (name === 'tool' && arg === M.band.slug) navKey = 'scheduling';
+    if (name === 'card' && CARD[arg] && CARD[arg].app === M.band.slug) navKey = 'scheduling';
+    if (name === 'tool' && arg === 'teachers') navKey = 'teachers';
+    if (name === 'card' && CARD[arg] && CARD[arg].app === 'teachers') navKey = 'teachers';
     document.querySelectorAll('.nav a').forEach(function (a) { if (a.getAttribute('data-nav') === navKey) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
     var t = TITLES[name] || (name === 'tool' && APP[arg] ? APP[arg].name : name === 'card' && CARD[arg] ? CARD[arg].title : name === 'problem' && PROB[arg] ? PROB[arg].title : '');
-    document.title = (t ? t + ' | ' : '') + 'Copilot Hub | City of Wolverhampton College';
+    document.title = (t ? t + ' | ' : '') + M.name + ' | AI Learning Hub | City of Wolverhampton College';
     document.getElementById('nav').classList.remove('open'); document.getElementById('menuBtn').setAttribute('aria-expanded', 'false');
     if (anchor) { var el = document.getElementById(anchor); if (el) { setTimeout(function () { el.scrollIntoView(); }, 30); return; } }
     window.scrollTo(0, 0);
@@ -486,6 +548,8 @@
     var n = document.getElementById('nav'); var open = n.classList.toggle('open'); this.setAttribute('aria-expanded', open);
   });
   window.addEventListener('hashchange', route);
+  buildNav();
+  renderPlanSwitch();
   updateProgress();
   route();
 })();

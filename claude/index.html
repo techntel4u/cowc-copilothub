@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claude | AI Learning Hub | City of Wolverhampton College</title>
+<meta name="description" content="Self-paced Claude training for staff at City of Wolverhampton College: task cards, ready-to-copy prompts, scheduling and support for teachers.">
+<link rel="stylesheet" href="../assets/css/style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%232e2133'/%3E%3Cpath d='M8 10h16v10H15l-5 4v-4H8z' fill='%23debb4d'/%3E%3C/svg%3E">
+</head>
+<body class="tool-claude">
+<a class="skip" href="#main">Skip to content</a>
+<header class="bar">
+  <div class="strip"><div class="strip__inner">
+    <a class="wordmark wordmark--small" href="../" aria-label="AI Learning Hub home: choose a tool">AI Learning <span>Hub</span></a>
+    <nav class="toolswitch" aria-label="Switch tool"><a href="../copilot/">Copilot</a><a href="../gemini/">Gemini</a><a href="../claude/" aria-current="page">Claude</a></nav>
+    <div class="plan-switch" id="planSwitch" hidden></div>
+    <a class="progress-pill" href="#/start#progress" id="progressPill" title="Your progress">
+      <span class="progress-pill__ring" aria-hidden="true"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" class="ring-bg"/><circle cx="18" cy="18" r="15" class="ring-fg" id="ringFg"/></svg></span>
+      <span id="progressText">0 tried</span>
+    </a>
+  </div></div>
+  <div class="bar__inner">
+    <a class="toolmark" href="#/" aria-label="Claude home"><span id="toolName">Claude</span></a>
+    <button class="bar__menu" aria-expanded="false" aria-controls="nav" id="menuBtn">Menu</button>
+    <nav id="nav" class="nav" aria-label="Claude sections"></nav>
+  </div>
+</header>
+
+<main id="main" tabindex="-1"></main>
+
+<footer class="foot">
+  <div class="foot__inner">
+    <div class="foot__help">
+      <h2>Stuck? We Can Help</h2>
+      <p>This space is designed for you to work through at your own pace. If you get stuck, or something doesn't match what you see on screen, contact the <strong>Business Learning Technologies Team</strong>.</p>
+      <a class="btn btn--gold" href="mailto:blt@wolvcoll.ac.uk?subject=AI%20Learning%20Hub%20support%20(Claude)">Email blt@wolvcoll.ac.uk</a>
+    </div>
+    <div class="foot__meta">
+      <p><a href="../">Back to the AI Learning Hub: Copilot, Gemini and Claude</a></p>
+      <p><a id="dlLink" href="#">Download the full guide (Word)</a></p>
+      <p><a href="#/help#sources">Sources and further training</a></p>
+      <p class="muted">Features, limits and steps checked against official documentation, December 2026. AI tools change often, so button names may differ slightly.</p>
+      <p class="muted">Created for staff at City of Wolverhampton College by the Business Learning Technologies Team.</p>
+    </div>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="data.js"></script>
+<script src="../assets/js/app.js"></script>
+</body>
+</html>

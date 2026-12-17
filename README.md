@@ -1,40 +1,44 @@
-# Copilot Hub
+# AI Learning Hub
 
-Self-paced training site for Microsoft 365 Copilot (Premium) at City of Wolverhampton College. Staff can browse by **tool** or by **problem**, open a task card, follow the steps, fill in and copy a ready-made prompt, and track what they have tried.
+Self-paced AI training for staff at City of Wolverhampton College, covering three tools:
+
+| Space | For | Folder |
+|---|---|---|
+| **Copilot** | All staff. Every task is marked **Works on Free**, **Free With Limits** or **Premium Only** | `copilot/` |
+| **Gemini** | Staff aged 18+ on Google Workspace for Education Plus | `gemini/` |
+| **Claude** | Staff with a paid Claude Team plan Standard seat | `claude/` |
+
+The home page (`index.html`) lets staff choose a tool. Each space has: browse by tool or by problem, task cards with tickable steps, fillable prompt slips with Copy, a Start Here page (prompt builder, plan comparison, safe use, quick wins), Scheduling/automation, **For Teachers**, a Prompt Bank, A Week With the tool, Ideas From the Experts (YouTube channels) and Help.
 
 Support: Business Learning Technologies Team, blt@wolvcoll.ac.uk
 
-## What's in it
+## Copilot free vs Premium
 
-- **50 task cards** across 10 areas: Copilot app, Outlook, Teams, Word, Excel, PowerPoint, OneNote and Notebooks, Agents, Edge, and Scheduling
-- **15 problems** ("My inbox is out of control", "I need to present to SLT or governors" and others), each linked to the cards that help
-- **Prompt slips**: the [square-bracket] parts of each prompt can be typed over where they sit, and Copy produces the finished prompt
-- **Start Here**: how the site works, a prompt builder using the four-part formula, a Chat vs Premium comparison, safe-use guidance, the top 10 quick wins and a first-week plan
-- **Prompt Bank**, **A Week With Copilot**, **Ideas From the Experts** (YouTube channels) and **Help** (troubleshooting, glossary, sources)
-- **Progress tracking**: ticked steps and "tried" cards are saved in the browser's local storage only. Nothing is sent anywhere.
-- The full Word guide is available to download from `downloads/`
+In the Copilot space, staff can set **My plan** (Free or Premium) in the top bar. Premium-only tasks are faded for Free users, task pages show a warning, and the Prompt Bank can filter by plan. Plan labels are based on Microsoft's licence comparison (Microsoft Learn, "Microsoft Copilot overview", December 2026).
 
 ## Brand
 
-Follows the City of Wolverhampton College Brand Guidelines (Sept 2024): gold `#debb4d` and purple `#2e2133` with the supporting orange, yellow and greys; Barlow and Barlow Condensed, self-hosted under the SIL Open Font Licence (see `assets/fonts/OFL-Barlow.txt`), with Arial as the fallback; left-aligned text; Title Case headings; college terminology ("students"; times written as 8am or 7.30am). The college logo is deliberately not used.
+City of Wolverhampton College Brand Guidelines (Sept 2024): gold `#debb4d`, purple `#2e2133`, supporting orange `#f5a36c` and yellow `#fabf74`; Barlow and Barlow Condensed, self-hosted (SIL Open Font Licence, `assets/fonts/OFL-Barlow.txt`) with Arial fallback; left-aligned text; Title Case headings; college terminology ("students"; times as 8am or 7.30am). The college logo and product logos are not used.
 
 ## Publishing with GitHub Pages
 
-No build step is needed. In the repository go to **Settings > Pages**, set **Source** to *Deploy from a branch*, choose `main` and `/ (root)`, then save. The site will appear at `https://techntel4u.github.io/cowc-copilothub/`.
+No build step. **Settings > Pages**, Source: *Deploy from a branch*, branch `main`, folder `/ (root)`. The site appears at `https://techntel4u.github.io/cowc-copilothub/`.
 
 ## Editing content
 
-All content lives in `assets/js/data.js` (cards, problems, workflows, glossary and sources). Each card has: `id`, `title`, `tool`, `task`, `purpose`, `why`, `steps`, `prompt`, `tip`, an optional `check` (shown as **Check With IT**), and `links` (shown as **Learn More**). Put the parts of a prompt that staff should replace in `[square brackets]`.
+Each space's content is in its own `data.js` (`copilot/data.js`, `gemini/data.js`, `claude/data.js`). A card has `id`, `title`, `tool`, `task`, `purpose`, `why`, `steps`, `prompt`, `tip`, optional `check` (shown as **Check With IT**), `links` (**Learn More**), and for Copilot `plan` (`free`, `limited`, `premium`) with `planNote`. Put the parts of a prompt that staff replace in `[square brackets]`. `meta` at the top of each file controls the home page, Start Here page and scheduling band for that tool.
 
-Features, limits and steps were checked against Microsoft documentation in December 2026. Copilot changes often, so review the cards each term.
+Features, limits and steps were checked against official Microsoft, Google and Anthropic documentation in December 2026. AI tools change often, so review the content each term.
 
 ## Files
 
 ```
-index.html            page shell, header and footer
-assets/css/style.css  all styles
-assets/js/data.js     all content
-assets/js/app.js      routing, search, prompt slips, progress
+index.html            AI Learning Hub home: choose a tool
+copilot/ gemini/ claude/
+  index.html          page shell for the space
+  data.js             all content for the space
+assets/css/style.css  shared styles
+assets/js/app.js      shared engine: routing, search, prompt slips, plans, progress
 assets/fonts/         Barlow (self-hosted)
 downloads/            The Ultimate Copilot Guide (Word)
 ```

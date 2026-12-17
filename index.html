@@ -3,53 +3,109 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Copilot Hub | City of Wolverhampton College</title>
-<meta name="description" content="Self-paced training for Microsoft 365 Copilot (Premium) at City of Wolverhampton College: task cards, ready-to-copy prompts and scheduling ideas.">
+<title>AI Learning Hub | City of Wolverhampton College</title>
+<meta name="description" content="Self-paced training for City of Wolverhampton College staff on Microsoft 365 Copilot, Gemini and Claude: task cards, ready-to-copy prompts and support for teachers.">
 <link rel="stylesheet" href="assets/css/style.css">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%232e2133'/%3E%3Cpath d='M8 10h16v10H15l-5 4v-4H8z' fill='%23debb4d'/%3E%3C/svg%3E">
 </head>
-<body>
+<body class="landing">
 <a class="skip" href="#main">Skip to content</a>
 <header class="bar">
   <div class="bar__inner">
-    <a class="wordmark" href="#/" aria-label="Copilot Hub home">Copilot <span>Hub</span></a>
-    <button class="bar__menu" aria-expanded="false" aria-controls="nav" id="menuBtn">Menu</button>
-    <nav id="nav" class="nav" aria-label="Main">
-      <a href="#/start" data-nav="start">Start Here</a>
-      <a href="#/tools" data-nav="tools">Tools</a>
-      <a href="#/problems" data-nav="problems">Problems</a>
-      <a href="#/tool/scheduling" data-nav="scheduling">Scheduling</a>
-      <a href="#/prompts" data-nav="prompts">Prompt Bank</a>
-      <a href="#/help" data-nav="help">Help</a>
+    <a class="wordmark" href="./">AI Learning <span>Hub</span></a>
+    <nav class="nav nav--landing" aria-label="Tools">
+      <a href="copilot/">Copilot</a><a href="gemini/">Gemini</a><a href="claude/">Claude</a><a href="#which">Which Tool?</a>
     </nav>
-    <a class="progress-pill" href="#/start#progress" id="progressPill" title="Your progress">
-      <span class="progress-pill__ring" aria-hidden="true"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" class="ring-bg"/><circle cx="18" cy="18" r="15" class="ring-fg" id="ringFg"/></svg></span>
-      <span id="progressText">0 of 50 tried</span>
-    </a>
   </div>
 </header>
 
-<main id="main" tabindex="-1"></main>
+<main id="main" tabindex="-1">
+  <section class="lhero">
+    <div class="lhero__inner">
+      <p class="lhero__kicker">For staff at City of Wolverhampton College</p>
+      <h1>Learn to use AI at work, at your own pace.</h1>
+      <p class="lhero__lede">Choose the AI tool you use. Each space has practical task cards with step-by-step instructions, prompts that are ready to copy, ideas for automating routine work, and a section for teachers.</p>
+    </div>
+  </section>
+
+  <section class="picks" aria-label="Choose a tool">
+    <div class="picks__inner">
+    <article class="pick pick--copilot">
+      <div class="pick__top"><span class="pick__mono" aria-hidden="true">Co</span><span class="pick__count">56 task cards<br>11 areas</span></div>
+      <h2>Copilot</h2>
+      <p class="pick__full">Microsoft 365 Copilot</p>
+      <p class="pick__who">For all staff. Every task shows whether it works on the free Copilot Chat or needs the Premium licence.</p>
+      <ul><li>Outlook, Teams, Word, Excel and PowerPoint</li><li>Free and Premium clearly marked on every task</li><li>Teach: lesson plans, quizzes and rubrics</li></ul>
+      <p class="pick__progress" data-progress="copilot" data-total="56" hidden></p>
+      <a class="btn btn--gold pick__go" href="copilot/">Start Learning Copilot</a>
+    </article>
+    <article class="pick pick--gemini">
+      <div class="pick__top"><span class="pick__mono" aria-hidden="true">Ge</span><span class="pick__count">40 task cards<br>11 areas</span></div>
+      <h2>Gemini</h2>
+      <p class="pick__full">Gemini for Google Workspace for Education Plus</p>
+      <p class="pick__who">For staff aged 18 and over using Google Workspace for Education Plus.</p>
+      <ul><li>Gmail, Docs, Slides, Forms and Vids</li><li>Deep Research and Gemini Notebook</li><li>Gemini in Classroom for teachers</li></ul>
+      <p class="pick__progress" data-progress="gemini" data-total="40" hidden></p>
+      <a class="btn btn--gold pick__go" href="gemini/">Start Learning Gemini</a>
+    </article>
+    <article class="pick pick--claude">
+      <div class="pick__top"><span class="pick__mono" aria-hidden="true">Cl</span><span class="pick__count">31 task cards<br>8 areas</span></div>
+      <h2>Claude</h2>
+      <p class="pick__full">Claude, Team plan</p>
+      <p class="pick__who">For staff with a paid Claude Team plan Standard seat.</p>
+      <ul><li>Projects, Research and file creation</li><li>Add-ins for Word, Excel, PowerPoint and Outlook</li><li>Scheduled tasks that run for you</li></ul>
+      <p class="pick__progress" data-progress="claude" data-total="31" hidden></p>
+      <a class="btn btn--gold pick__go" href="claude/">Start Learning Claude</a>
+    </article>
+    </div>
+  </section>
+
+  <section class="section" id="which">
+    <div class="wrap">
+      <h2>Which Tool Should I Use?</h2>
+      <p>Start with the tool that matches where you already work and what your account includes. You can use more than one.</p>
+      <div class="which">
+        <a class="which__row" href="copilot/"><span class="which__if">You mostly work in Outlook, Teams, Word, Excel and PowerPoint</span><span class="which__then">Copilot</span></a>
+        <a class="which__row" href="gemini/"><span class="which__if">You work in Gmail, Google Docs, Slides or Google Classroom</span><span class="which__then">Gemini</span></a>
+        <a class="which__row" href="claude/"><span class="which__if">You have a Claude Team seat and want help with writing, analysis, projects or creating files</span><span class="which__then">Claude</span></a>
+      </div>
+      <p class="muted" style="margin-top:16px">Not sure what your account includes? Contact the Business Learning Technologies Team.</p>
+    </div>
+  </section>
+
+  <section class="section section--tint">
+    <div class="wrap">
+      <h2>Every Space Works the Same Way</h2>
+      <div class="how">
+        <div><h3>Find Your Task</h3><p>Browse by app, by the problem you want to solve, or search in plain English.</p></div>
+        <div><h3>Follow the Steps</h3><p>Each task card explains why it helps and gives steps you can tick off as you go.</p></div>
+        <div><h3>Copy the Prompt</h3><p>Type your own details into the highlighted parts of the prompt, then copy it, ready to paste.</p></div>
+        <div><h3>Track Your Progress</h3><p>Mark tasks as tried. Your progress is saved privately in your browser.</p></div>
+      </div>
+    </div>
+  </section>
+</main>
 
 <footer class="foot">
   <div class="foot__inner">
     <div class="foot__help">
       <h2>Stuck? We Can Help</h2>
-      <p>This site is designed for you to work through at your own pace. If you get stuck, or something doesn't match what you see on screen, contact the <strong>Business Learning Technologies Team</strong>.</p>
-      <a class="btn btn--gold" href="mailto:blt@wolvcoll.ac.uk?subject=Copilot%20Hub%20support">Email blt@wolvcoll.ac.uk</a>
+      <p>The AI Learning Hub is designed for you to use on your own. If you get stuck, contact the <strong>Business Learning Technologies Team</strong>.</p>
+      <a class="btn btn--gold" href="mailto:blt@wolvcoll.ac.uk?subject=AI%20Learning%20Hub%20support">Email blt@wolvcoll.ac.uk</a>
     </div>
     <div class="foot__meta">
-      <p><a href="downloads/The-Ultimate-Copilot-Guide.docx">Download the full guide (Word)</a></p>
-      <p><a href="#/help#sources">Sources and further training</a></p>
-      <p class="muted">Features, limits and steps checked against Microsoft documentation, December 2026. Copilot changes often, so button names may differ slightly.</p>
+      <p><a href="downloads/The-Ultimate-Copilot-Guide.docx">Download the Copilot guide (Word)</a></p>
+      <p class="muted">Features, limits and steps checked against official Microsoft, Google and Anthropic documentation, December 2026. AI tools change often, so some details may differ.</p>
       <p class="muted">Created for staff at City of Wolverhampton College by the Business Learning Technologies Team.</p>
     </div>
   </div>
 </footer>
-
-<div class="toast" id="toast" role="status" aria-live="polite"></div>
-
-<script src="assets/js/data.js"></script>
-<script src="assets/js/app.js"></script>
+<script>
+document.querySelectorAll('[data-progress]').forEach(function (el) {
+  var n = 0;
+  try { var v = JSON.parse(localStorage.getItem('cowcHub.' + el.getAttribute('data-progress') + '.tried') || '[]'); n = v.length; } catch (e) {}
+  if (n) { el.hidden = false; el.textContent = 'You have tried ' + n + ' of ' + el.getAttribute('data-total') + ' tasks. Pick up where you left off.'; }
+});
+</script>
 </body>
 </html>
